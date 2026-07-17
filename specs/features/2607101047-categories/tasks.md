@@ -3,7 +3,7 @@
 ## Spec Review
 
 * [ ] Review the category feature spec.
-* [ ] Resolve open questions about category name normalization, length, case sensitivity, and list ordering.
+* [x] Resolve open questions about category name normalization, length, case sensitivity, and list ordering.
 * [ ] Move the feature status to `approved` before implementation.
 
 ## Persistence
@@ -25,7 +25,8 @@
 * [ ] Implement category listing for the authenticated user.
 * [ ] Implement category update for the authenticated user.
 * [ ] Implement category deletion for the authenticated user.
-* [ ] Reject duplicate category names for the same user.
+* [ ] Normalize category names before persistence and comparison.
+* [ ] Reject duplicate normalized category names for the same user.
 * [ ] Allow duplicate category names across different users.
 * [ ] Return not found for missing or not-owned categories.
 * [ ] Reject deletion of categories used by existing expenses.
@@ -45,16 +46,21 @@
 
 * [ ] Test successful category creation.
 * [ ] Test category creation validation failures.
+* [ ] Test category name normalization on creation.
 * [ ] Test category creation without valid authentication.
 * [ ] Test duplicate category creation for the same user.
+* [ ] Test duplicate category creation with case-only variants for the same user.
 * [ ] Test that different users can create categories with the same name.
 * [ ] Test category listing for the authenticated user.
 * [ ] Test that category listing excludes other users' categories.
+* [ ] Test that category listing is ordered alphabetically by normalized name from A to Z.
 * [ ] Test successful category update.
 * [ ] Test category update validation failures.
+* [ ] Test category name normalization on update.
 * [ ] Test category update without valid authentication.
 * [ ] Test category update for another user's category.
 * [ ] Test category update to a duplicate name for the same user.
+* [ ] Test category update to a case-only duplicate for the same user.
 * [ ] Test category update to a name used by a different user.
 * [ ] Test successful category deletion.
 * [ ] Test category deletion without valid authentication.

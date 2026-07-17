@@ -14,7 +14,10 @@ This feature implements the category behavior defined in `/specs/product-spec.md
 
 * An authenticated user can create a category with a name.
 * The category belongs to the authenticated user.
+* The category name is trimmed before validation.
+* The category name is normalized before persistence, comparison, and response mapping.
 * The category name must be unique for that user.
+* Category name uniqueness is based on the normalized name.
 * Another user may create a category with the same name.
 * Category creation must not accept a `userId` from the request body.
 
@@ -23,11 +26,16 @@ This feature implements the category behavior defined in `/specs/product-spec.md
 * An authenticated user can list their own categories.
 * The response returns only categories owned by the authenticated user.
 * Categories owned by other users must never be returned.
+* Categories are returned in ascending alphabetical order by normalized name.
+* The list does not use creation date as a secondary sort criterion.
 
 ### Update Category
 
 * An authenticated user can update the name of one of their own categories.
+* The new category name is trimmed before validation.
+* The new category name is normalized before persistence, comparison, and response mapping.
 * The new category name must remain unique for that user.
+* Category name uniqueness is based on the normalized name.
 * Another user may still use the same category name.
 * A user cannot update another user's category.
 * Updating a missing category or a category owned by another user returns a not found response.
@@ -54,6 +62,8 @@ Rules:
 
 * `Category` belongs to `User`.
 * The database must enforce `unique(userId, name)`.
+* The persisted `name` value must be the normalized category name.
+* The `unique(userId, name)` constraint enforces uniqueness for the normalized name.
 * The database should use restrictive foreign key behavior where practical so categories used by expenses cannot be deleted accidentally.
 
 ## Endpoints
@@ -168,7 +178,13 @@ Expected errors:
 ## Validation Rules
 
 * `name` is required.
-* `name` must be a non-empty string.
+* `name` must be a string.
+* `name` must be trimmed before validation.
+* Trimmed `name` must be non-empty.
+* Trimmed `name` must be at most 80 characters.
+* After trimming, `name` must be normalized to sentence case before persistence and comparison.
+* Sentence case means the first character of the whole category name is uppercase and the remaining characters are lowercase.
+* Multi-word names are not title-cased; only the first character of the full name is uppercase.
 * `id` route params must be valid resource identifiers according to the project's existing ID format.
 * Controllers and services must use `userId` from the authenticated request context, never from request body, route params, or query params.
 
@@ -185,18 +201,21 @@ Expected errors:
 * Public or shared categories.
 * Category search.
 * Category pagination.
-* Category sorting beyond a simple deterministic implementation.
+* Category sorting options beyond the fixed default order.
 * Category colors, icons, descriptions, or metadata.
 * Bulk category operations.
 * Soft delete.
 * OpenAPI/Swagger documentation.
 
-## Open Questions
+## Resolved Decisions
 
-* Should category names be trimmed before validation and persistence?
-* Should category names have minimum or maximum length beyond being non-empty?
-* Should uniqueness be case-sensitive or case-insensitive?
-* Should `GET /api/v1/categories` define a specific sort order, such as alphabetical by name or creation date?
+* Category names are trimmed before validation and normalized before persistence, comparison, and response mapping.
+* Normalization trims leading and trailing whitespace, lowercases the whole name, and uppercases only the first character of the full name.
+* Category names must be non-empty after trimming and at most 80 characters.
+* Category uniqueness is based on the normalized name, so `Food`, `food`, `FOOD`, and `fOoD` conflict for the same user.
+* Multi-word names use sentence case, so `FAST FOOD` is stored and returned as `Fast food`.
+* `GET /api/v1/categories` returns categories ordered alphabetically by normalized name from A to Z.
+* `GET /api/v1/categories` does not use creation date for ordering.
 
 ## Acceptance Criteria
 
