@@ -51,7 +51,7 @@ export class CategoryService {
       throw new AppError(409, errorCodes.conflict, "Category name already exists");
     }
 
-    const updatedCategory = await this.categoryRepository.updateForUser({ id: categoryId, name });
+    const updatedCategory = await this.categoryRepository.updateForUser({ id: categoryId, userId, name });
 
     return toCategoryDto(updatedCategory);
   }
@@ -69,6 +69,6 @@ export class CategoryService {
       throw new AppError(409, errorCodes.conflict, "Category cannot be deleted because it is used by existing expenses");
     }
 
-    await this.categoryRepository.deleteForUser(categoryId);
+    await this.categoryRepository.deleteForUser(categoryId, userId);
   }
 }

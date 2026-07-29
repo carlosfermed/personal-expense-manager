@@ -8,6 +8,7 @@ type CreateCategoryInput = {
 
 type UpdateCategoryInput = {
   id: string;
+  userId: string;
   name: string;
 };
 
@@ -44,7 +45,10 @@ export class CategoryRepository {
 
   updateForUser(input: UpdateCategoryInput): Promise<CategoryRecord> {
     return prisma.category.update({
-      where: { id: input.id },
+      where: {
+        id: input.id,
+        userId: input.userId
+      },
       data: { name: input.name }
     });
   }
@@ -58,9 +62,9 @@ export class CategoryRepository {
     });
   }
 
-  deleteForUser(id: string): Promise<void> {
+  deleteForUser(id: string, userId: string): Promise<void> {
     return prisma.category.delete({
-      where: { id }
+      where: { id, userId }
     }).then(() => undefined);
   }
 }

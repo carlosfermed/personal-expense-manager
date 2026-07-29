@@ -161,6 +161,12 @@ describe("category endpoints", () => {
     ]);
   });
 
+  it("rejects category listing without valid authentication", async () => {
+    const response = await request(app).get("/api/v1/categories").expect(401);
+
+    expect(response.body.error.code).toBe("AUTHENTICATION_ERROR");
+  });
+
   it("updates the authenticated user's category", async () => {
     const registered = await registerUser();
     const category = await createCategory(registered.accessToken, "Food");
@@ -187,6 +193,18 @@ describe("category endpoints", () => {
       .patch(`/api/v1/categories/${category.id}`)
       .set("Authorization", `Bearer ${registered.accessToken}`)
       .send({ name: "x".repeat(81) })
+      .expect(400);
+
+    expect(response.body.error.code).toBe("VALIDATION_ERROR");
+  });
+
+  it("rejects category update requests with invalid route params", async () => {
+    const registered = await registerUser();
+
+    const response = await request(app)
+      .patch("/api/v1/categories/not-a-valid-id")
+      .set("Authorization", `Bearer ${registered.accessToken}`)
+      .send({ name: "Food" })
       .expect(400);
 
     expect(response.body.error.code).toBe("VALIDATION_ERROR");
@@ -287,6 +305,17 @@ describe("category endpoints", () => {
     const response = await request(app).delete(`/api/v1/categories/${crypto.randomUUID()}`).expect(401);
 
     expect(response.body.error.code).toBe("AUTHENTICATION_ERROR");
+  });
+
+  it("rejects category deletion requests with invalid route params", async () => {
+    const registered = await registerUser();
+
+    const response = await request(app)
+      .delete("/api/v1/categories/not-a-valid-id")
+      .set("Authorization", `Bearer ${registered.accessToken}`)
+      .expect(400);
+
+    expect(response.body.error.code).toBe("VALIDATION_ERROR");
   });
 
   it("returns not found when deleting another user's category", async () => {

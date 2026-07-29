@@ -1,6 +1,6 @@
 # Categories Spec
 
-Status: in-progress
+Status: completed
 
 ## Goal
 
