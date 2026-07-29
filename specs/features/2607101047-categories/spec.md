@@ -1,6 +1,6 @@
 # Categories Spec
 
-Status: proposed
+Status: in-progress
 
 ## Goal
 

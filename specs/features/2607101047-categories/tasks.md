@@ -2,9 +2,9 @@
 
 ## Spec Review
 
-* [ ] Review the category feature spec.
+* [x] Review the category feature spec.
 * [x] Resolve open questions about category name normalization, length, case sensitivity, and list ordering.
-* [ ] Move the feature status to `approved` before implementation.
+* [x] Move the feature status to `approved` before implementation.
 
 ## Persistence
 

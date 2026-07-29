@@ -6,3 +6,9 @@ export const validateBody =
     request.body = schema.parse(request.body);
     next();
   };
+
+export const validateParams =
+  (schema: ZodType) => (request: Request, _response: Response, next: NextFunction) => {
+    request.params = schema.parse(request.params) as Request["params"];
+    next();
+  };
