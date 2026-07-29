@@ -91,6 +91,22 @@ Apply committed migrations:
 npm run prisma:migrate:deploy
 ```
 
+Seed the development database with demo users and categories:
+
+```bash
+npm run db:seed
+```
+
+The seed command is idempotent and creates three demo users:
+
+```text
+demo.alba@example.com
+demo.bruno@example.com
+demo.carla@example.com
+```
+
+All demo users use `Password123!` as their password. The command refuses to run when `NODE_ENV` is `production`.
+
 ## Scripts
 
 ```bash
@@ -100,6 +116,7 @@ npm run start
 npm run prisma:generate
 npm run prisma:migrate
 npm run prisma:migrate:deploy
+npm run db:seed
 npm run typecheck
 npm run test
 ```
