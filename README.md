@@ -1,6 +1,6 @@
 # Personal Expenses REST API
 
-Backend API for tracking personal expenses. The current feature implements the initial project foundation and authentication with TypeScript, Express, Prisma, PostgreSQL, JWT access tokens, integration testing, and Docker Compose.
+Backend API for tracking personal expenses. The current feature implements the initial project foundation, authentication, and category management with TypeScript, Express, Prisma, PostgreSQL, JWT access tokens, integration testing, and Docker Compose.
 
 ## Stack
 
@@ -91,6 +91,22 @@ Apply committed migrations:
 npm run prisma:migrate:deploy
 ```
 
+Seed the development database with demo users and categories:
+
+```bash
+npm run db:seed
+```
+
+The seed command is idempotent and creates three demo users:
+
+```text
+demo.alba@example.com
+demo.bruno@example.com
+demo.carla@example.com
+```
+
+All demo users use `Password123!` as their password. The command refuses to run when `NODE_ENV` is `production`.
+
 ## Scripts
 
 ```bash
@@ -100,6 +116,7 @@ npm run start
 npm run prisma:generate
 npm run prisma:migrate
 npm run prisma:migrate:deploy
+npm run db:seed
 npm run typecheck
 npm run test
 ```
@@ -127,6 +144,10 @@ GET /health
 POST /api/v1/auth/register
 POST /api/v1/auth/login
 GET /api/v1/auth/me
+POST /api/v1/categories
+GET /api/v1/categories
+PATCH /api/v1/categories/:id
+DELETE /api/v1/categories/:id
 ```
 
 Health response:
@@ -222,6 +243,99 @@ Protected requests authenticate with:
 Authorization: Bearer <access-token>
 ```
 
+Create category:
+
+```http
+POST /api/v1/categories
+Authorization: Bearer jwt-token
+Content-Type: application/json
+```
+
+```json
+{
+  "name": "Food"
+}
+```
+
+Successful response: `201 Created`
+
+```json
+{
+  "data": {
+    "category": {
+      "id": "category-id",
+      "name": "Food",
+      "createdAt": "2026-07-10T10:00:00.000Z",
+      "updatedAt": "2026-07-10T10:00:00.000Z"
+    }
+  }
+}
+```
+
+List categories:
+
+```http
+GET /api/v1/categories
+Authorization: Bearer jwt-token
+```
+
+Successful response: `200 OK`
+
+```json
+{
+  "data": {
+    "categories": [
+      {
+        "id": "category-id",
+        "name": "Food",
+        "createdAt": "2026-07-10T10:00:00.000Z",
+        "updatedAt": "2026-07-10T10:00:00.000Z"
+      }
+    ]
+  }
+}
+```
+
+Update category:
+
+```http
+PATCH /api/v1/categories/category-id
+Authorization: Bearer jwt-token
+Content-Type: application/json
+```
+
+```json
+{
+  "name": "Groceries"
+}
+```
+
+Successful response: `200 OK`
+
+```json
+{
+  "data": {
+    "category": {
+      "id": "category-id",
+      "name": "Groceries",
+      "createdAt": "2026-07-10T10:00:00.000Z",
+      "updatedAt": "2026-07-10T10:05:00.000Z"
+    }
+  }
+}
+```
+
+Delete category:
+
+```http
+DELETE /api/v1/categories/category-id
+Authorization: Bearer jwt-token
+```
+
+Successful response: `204 No Content`
+
+Category names are trimmed and normalized to sentence case before persistence and responses. Names must be unique per authenticated user, but different users may use the same category name. Category ownership failures return `404 Not Found`, and deleting a category that is used by existing expenses returns `409 Conflict`.
+
 ## Technical Decisions
 
 - `src/app.ts` creates and exports the Express app for integration tests.
@@ -231,9 +345,10 @@ Authorization: Bearer <access-token>
 - The generated Prisma Client is imported from `src/generated/prisma`.
 - Prisma access is encapsulated behind repositories.
 - Auth services keep password hashing, token creation, and public response shaping outside controllers.
+- Category services normalize names, enforce per-user uniqueness, and scope reads and writes by authenticated `userId`.
 - Tests call the Express app directly with Supertest.
 - PostgreSQL is available locally through `docker-compose.yml`.
 
 ## Known Limitations
 
-- Categories, expenses, reports, refresh tokens, logout, password recovery, email verification, OAuth, roles, and profile management are out of scope for the current feature.
+- Expense endpoints, reports, refresh tokens, logout, password recovery, email verification, OAuth, roles, and profile management are out of scope for the current feature.
