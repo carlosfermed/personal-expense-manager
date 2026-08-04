@@ -214,7 +214,6 @@ src/
       error-handler.ts
     http/
       validate-request.ts
-      async-handler.ts
     auth/
       require-auth.ts
       jwt.ts
