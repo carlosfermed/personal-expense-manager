@@ -1,6 +1,6 @@
 # Expenses Spec
 
-Status: proposed
+Status: completed
 
 ## Goal
 

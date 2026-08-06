@@ -2,93 +2,95 @@
 
 ## Spec Review
 
-* [ ] Review the expense feature spec.
-* [ ] Resolve open questions about expense lifecycle scope, validation, formatting, and pagination.
-* [ ] Move the feature status to `approved` before implementation.
+* [x] Review the expense feature spec.
+* [x] Resolve open questions about expense lifecycle scope, validation, formatting, and pagination.
+* [x] Move the feature status to `approved` before implementation.
 
 ## Persistence
 
-* [ ] Confirm the existing `Expense` Prisma model matches the feature requirements.
-* [ ] Add or update the persistence model only if a documented mismatch is found.
-* [ ] Create and apply an expense database migration only if the persistence model changes.
-* [ ] Verify that the schema and generated database client are up to date.
+* [x] Confirm the existing `Expense` Prisma model matches the feature requirements.
+* [x] Add or update the persistence model only if a documented mismatch is found.
+* [x] Create and apply an expense database migration only if the persistence model changes.
+* [x] Verify that the schema and generated database client are up to date.
 
 ## Domain and Application Logic
 
-* [ ] Add expense DTO and response mapper.
-* [ ] Add expense repository methods scoped by `userId`.
-* [ ] Include category summary data in expense reads.
-* [ ] Implement expense creation for the authenticated user.
-* [ ] Implement expense listing for the authenticated user.
-* [ ] Implement expense retrieval by ID for the authenticated user.
-* [ ] Implement expense update for the authenticated user.
-* [ ] Implement expense deletion for the authenticated user.
-* [ ] Verify category ownership during expense creation.
-* [ ] Verify category ownership when an expense update changes `categoryId`.
-* [ ] Return not found for missing or not-owned expenses.
-* [ ] Return not found for missing or not-owned categories used by create or update.
-* [ ] Normalize title input before persistence.
-* [ ] Normalize description input before persistence.
-* [ ] Normalize empty descriptions to `null`.
-* [ ] Format response amounts as decimal strings with two decimal places.
-* [ ] Format response dates as `YYYY-MM-DD`.
-* [ ] Implement expense list pagination.
+* [x] Add expense DTO and response mapper.
+* [x] Add expense repository methods scoped by `userId`.
+* [x] Include category summary data in expense reads.
+* [x] Implement expense creation for the authenticated user.
+* [x] Implement expense listing for the authenticated user.
+* [x] Implement expense retrieval by ID for the authenticated user.
+* [x] Implement expense update for the authenticated user.
+* [x] Implement expense deletion for the authenticated user.
+* [x] Verify category ownership during expense creation.
+* [x] Verify category ownership when an expense update changes `categoryId`.
+* [x] Return not found for missing or not-owned expenses.
+* [x] Return not found for missing or not-owned categories used by create or update.
+* [x] Normalize title input before persistence.
+* [x] Normalize description input before persistence.
+* [x] Normalize empty descriptions to `null`.
+* [x] Format response amounts as decimal strings with two decimal places.
+* [x] Format response dates as `YYYY-MM-DD`.
+* [x] Implement expense list pagination.
 
 ## HTTP Layer
 
-* [ ] Add expense request body validation schemas.
-* [ ] Add expense route param validation schemas.
-* [ ] Add expense query validation schemas for pagination.
-* [ ] Implement `POST /api/v1/expenses`.
-* [ ] Implement `GET /api/v1/expenses`.
-* [ ] Implement `GET /api/v1/expenses/:id`.
-* [ ] Implement `PATCH /api/v1/expenses/:id`.
-* [ ] Implement `DELETE /api/v1/expenses/:id`.
-* [ ] Protect all expense routes with authentication middleware.
-* [ ] Mount expense routes under `/api/v1/expenses`.
-* [ ] Map validation, authentication, not found, and internal errors to the standard API error format.
+* [x] Add expense request body validation schemas.
+* [x] Add expense route param validation schemas.
+* [x] Add expense query validation schemas for pagination.
+* [x] Implement `POST /api/v1/expenses`.
+* [x] Implement `GET /api/v1/expenses`.
+* [x] Implement `GET /api/v1/expenses/:id`.
+* [x] Implement `PATCH /api/v1/expenses/:id`.
+* [x] Implement `DELETE /api/v1/expenses/:id`.
+* [x] Protect all expense routes with authentication middleware.
+* [x] Mount expense routes under `/api/v1/expenses`.
+* [x] Map validation, authentication, not found, and internal errors to the standard API error format.
 
 ## Tests
 
-* [ ] Test successful expense creation.
-* [ ] Test expense creation validation failures.
-* [ ] Test expense creation without valid authentication.
-* [ ] Test expense creation with a missing category.
-* [ ] Test expense creation with another user's category.
-* [ ] Test expense title trimming.
-* [ ] Test expense description trimming.
-* [ ] Test empty description normalization to `null`.
-* [ ] Test response amount formatting.
-* [ ] Test response date formatting.
-* [ ] Test successful expense listing.
-* [ ] Test expense listing excludes other users' expenses.
-* [ ] Test expense listing is ordered by expense date descending.
-* [ ] Test expense listing default pagination.
-* [ ] Test expense listing custom pagination.
-* [ ] Test expense listing invalid pagination values.
-* [ ] Test successful expense retrieval by ID.
-* [ ] Test expense retrieval without valid authentication.
-* [ ] Test expense retrieval for another user's expense.
-* [ ] Test expense retrieval for a missing expense.
-* [ ] Test successful expense update.
-* [ ] Test expense update validation failures.
-* [ ] Test expense update with no supported fields.
-* [ ] Test expense update without valid authentication.
-* [ ] Test expense update for another user's expense.
-* [ ] Test expense update to another user's category.
-* [ ] Test successful expense deletion.
-* [ ] Test expense deletion without valid authentication.
-* [ ] Test expense deletion for another user's expense.
-* [ ] Test expense deletion for a missing expense.
-* [ ] Verify expense tests are isolated and order-independent.
+* [x] Test successful expense creation.
+* [x] Test expense creation validation failures.
+* [x] Test expense creation without valid authentication.
+* [x] Test expense creation with a missing category.
+* [x] Test expense creation with another user's category.
+* [x] Test expense title trimming.
+* [x] Test expense description trimming.
+* [x] Test empty description normalization to `null`.
+* [x] Test response amount formatting.
+* [x] Test response date formatting.
+* [x] Test successful expense listing.
+* [x] Test expense listing excludes other users' expenses.
+* [x] Test expense listing is ordered by expense date descending.
+* [x] Test expense listing default pagination.
+* [x] Test expense listing custom pagination.
+* [x] Test expense listing invalid pagination values.
+* [x] Test successful expense retrieval by ID.
+* [x] Test expense retrieval without valid authentication.
+* [x] Test expense retrieval for another user's expense.
+* [x] Test expense retrieval for a missing expense.
+* [x] Test successful expense update.
+* [x] Test expense update validation failures.
+* [x] Test expense update with no supported fields.
+* [x] Test expense update without valid authentication.
+* [x] Test expense update for another user's expense.
+* [x] Test expense update to another user's category.
+* [x] Test successful expense deletion.
+* [x] Test expense deletion without valid authentication.
+* [x] Test expense deletion for another user's expense.
+* [x] Test expense deletion for a missing expense.
+* [x] Verify expense tests are isolated and order-independent.
 
 ## Documentation and Verification
 
-* [ ] Document expense endpoints in README.
-* [ ] Document expense authentication requirements.
-* [ ] Document amount and date formatting behavior.
-* [ ] Document category and expense ownership behavior.
-* [ ] Document expense list pagination behavior.
-* [ ] Run database migration validation when relevant.
-* [ ] Run the complete test suite.
-* [ ] Run the TypeScript check.
+* [x] Document expense endpoints in README.
+* [x] Document expense authentication requirements.
+* [x] Document amount and date formatting behavior.
+* [x] Document category and expense ownership behavior.
+* [x] Document expense list pagination behavior.
+* [x] Run database migration validation when relevant.
+* [x] Run the complete test suite.
+* [x] Run the TypeScript check.
+
+Migration validation note: this feature did not change the Prisma schema, so no expense migration was required. `npm run prisma:status:test` and `npm run prisma:migrate:test` were attempted anyway, but both failed with Prisma `Schema engine error` before returning migration details.
