@@ -1,6 +1,6 @@
 # Personal Expenses REST API
 
-Backend API for tracking personal expenses. The current feature implements the initial project foundation, authentication, and category management with TypeScript, Express, Prisma, PostgreSQL, JWT access tokens, integration testing, and Docker Compose.
+Backend API for tracking personal expenses. The current feature implements the initial project foundation, authentication, category management, and expense lifecycle management with TypeScript, Express, Prisma, PostgreSQL, JWT access tokens, integration testing, and Docker Compose.
 
 ## Stack
 
@@ -148,6 +148,11 @@ POST /api/v1/categories
 GET /api/v1/categories
 PATCH /api/v1/categories/:id
 DELETE /api/v1/categories/:id
+POST /api/v1/expenses
+GET /api/v1/expenses
+GET /api/v1/expenses/:id
+PATCH /api/v1/expenses/:id
+DELETE /api/v1/expenses/:id
 ```
 
 Health response:
@@ -336,6 +341,163 @@ Successful response: `204 No Content`
 
 Category names are trimmed and normalized to sentence case before persistence and responses. Names must be unique per authenticated user, but different users may use the same category name. Category ownership failures return `404 Not Found`, and deleting a category that is used by existing expenses returns `409 Conflict`.
 
+Create expense:
+
+```http
+POST /api/v1/expenses
+Authorization: Bearer jwt-token
+Content-Type: application/json
+```
+
+```json
+{
+  "title": "Lunch",
+  "amount": "12.50",
+  "date": "2026-07-10",
+  "categoryId": "category-id",
+  "description": "Team lunch"
+}
+```
+
+Successful response: `201 Created`
+
+```json
+{
+  "data": {
+    "expense": {
+      "id": "expense-id",
+      "title": "Lunch",
+      "amount": "12.50",
+      "date": "2026-07-10",
+      "description": "Team lunch",
+      "category": {
+        "id": "category-id",
+        "name": "Food"
+      },
+      "createdAt": "2026-07-10T10:00:00.000Z",
+      "updatedAt": "2026-07-10T10:00:00.000Z"
+    }
+  }
+}
+```
+
+List expenses:
+
+```http
+GET /api/v1/expenses?page=1&limit=20
+Authorization: Bearer jwt-token
+```
+
+Successful response: `200 OK`
+
+```json
+{
+  "data": [
+    {
+      "id": "expense-id",
+      "title": "Lunch",
+      "amount": "12.50",
+      "date": "2026-07-10",
+      "description": "Team lunch",
+      "category": {
+        "id": "category-id",
+        "name": "Food"
+      },
+      "createdAt": "2026-07-10T10:00:00.000Z",
+      "updatedAt": "2026-07-10T10:00:00.000Z"
+    }
+  ],
+  "pagination": {
+    "page": 1,
+    "limit": 20,
+    "totalItems": 1,
+    "totalPages": 1
+  }
+}
+```
+
+Get expense:
+
+```http
+GET /api/v1/expenses/expense-id
+Authorization: Bearer jwt-token
+```
+
+Successful response: `200 OK`
+
+```json
+{
+  "data": {
+    "expense": {
+      "id": "expense-id",
+      "title": "Lunch",
+      "amount": "12.50",
+      "date": "2026-07-10",
+      "description": "Team lunch",
+      "category": {
+        "id": "category-id",
+        "name": "Food"
+      },
+      "createdAt": "2026-07-10T10:00:00.000Z",
+      "updatedAt": "2026-07-10T10:00:00.000Z"
+    }
+  }
+}
+```
+
+Update expense:
+
+```http
+PATCH /api/v1/expenses/expense-id
+Authorization: Bearer jwt-token
+Content-Type: application/json
+```
+
+```json
+{
+  "title": "Groceries",
+  "amount": "24.90",
+  "date": "2026-07-11",
+  "categoryId": "category-id",
+  "description": null
+}
+```
+
+Successful response: `200 OK`
+
+```json
+{
+  "data": {
+    "expense": {
+      "id": "expense-id",
+      "title": "Groceries",
+      "amount": "24.90",
+      "date": "2026-07-11",
+      "description": null,
+      "category": {
+        "id": "category-id",
+        "name": "Food"
+      },
+      "createdAt": "2026-07-10T10:00:00.000Z",
+      "updatedAt": "2026-07-11T10:05:00.000Z"
+    }
+  }
+}
+```
+
+Delete expense:
+
+```http
+DELETE /api/v1/expenses/expense-id
+Authorization: Bearer jwt-token
+```
+
+Successful response: `204 No Content`
+
+Expense titles and descriptions are trimmed before persistence. Empty descriptions are stored and returned as `null`. Amounts must be greater than zero with at most two decimal places and are returned as decimal strings with two decimal places. Dates must use `YYYY-MM-DD` and full date-time strings are rejected. Expenses always belong to the authenticated user, and category or expense ownership failures return `404 Not Found`.
+
+Expense listing supports `page` and `limit` query parameters. Defaults are `page=1` and `limit=20`; `limit` must be between `1` and `100`. Expense filters by date, category, and amount are planned for a later feature.
+
 ## Technical Decisions
 
 - `src/app.ts` creates and exports the Express app for integration tests.
@@ -346,9 +508,10 @@ Category names are trimmed and normalized to sentence case before persistence an
 - Prisma access is encapsulated behind repositories.
 - Auth services keep password hashing, token creation, and public response shaping outside controllers.
 - Category services normalize names, enforce per-user uniqueness, and scope reads and writes by authenticated `userId`.
+- Expense services enforce category ownership, expense ownership, input normalization, and stable amount/date response formatting.
 - Tests call the Express app directly with Supertest.
 - PostgreSQL is available locally through `docker-compose.yml`.
 
 ## Known Limitations
 
-- Expense endpoints, reports, refresh tokens, logout, password recovery, email verification, OAuth, roles, and profile management are out of scope for the current feature.
+- Expense filters, reports, refresh tokens, logout, password recovery, email verification, OAuth, roles, and profile management are out of scope for the current feature.

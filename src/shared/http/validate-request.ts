@@ -12,3 +12,9 @@ export const validateParams =
     request.params = schema.parse(request.params) as Request["params"];
     next();
   };
+
+export const validateQuery =
+  (schema: ZodType) => (request: Request, response: Response, next: NextFunction) => {
+    response.locals.validatedQuery = schema.parse(request.query);
+    next();
+  };
