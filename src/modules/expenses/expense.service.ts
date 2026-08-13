@@ -42,7 +42,12 @@ export class ExpenseService {
     const { expenses, totalItems } = await this.expenseRepository.listForUser({
       userId,
       page: input.page,
-      limit: input.limit
+      limit: input.limit,
+      ...(input.startDate === undefined ? {} : { startDate: toDateOnly(input.startDate) }),
+      ...(input.endDate === undefined ? {} : { endDate: toDateOnly(input.endDate) }),
+      ...(input.categoryId === undefined ? {} : { categoryId: input.categoryId }),
+      ...(input.minAmount === undefined ? {} : { minAmount: input.minAmount }),
+      ...(input.maxAmount === undefined ? {} : { maxAmount: input.maxAmount })
     });
 
     return {

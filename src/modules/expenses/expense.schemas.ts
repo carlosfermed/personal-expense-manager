@@ -82,9 +82,26 @@ export const expenseParamsSchema = z.object({
 export const expenseListQuerySchema = z
   .object({
     page: z.coerce.number().int().min(1).default(1),
-    limit: z.coerce.number().int().min(1).max(100).default(20)
+    limit: z.coerce.number().int().min(1).max(100).default(20),
+    startDate: dateOnlySchema.optional(),
+    endDate: dateOnlySchema.optional(),
+    categoryId: categoryIdSchema.optional(),
+    minAmount: amountSchema.optional(),
+    maxAmount: amountSchema.optional()
   })
-  .strict();
+  .strict()
+  .refine(
+    (value) => value.startDate === undefined || value.endDate === undefined || value.startDate <= value.endDate,
+    {
+      message: "startDate must be less than or equal to endDate"
+    }
+  )
+  .refine(
+    (value) => value.minAmount === undefined || value.maxAmount === undefined || Number(value.minAmount) <= Number(value.maxAmount),
+    {
+      message: "minAmount must be less than or equal to maxAmount"
+    }
+  );
 
 export type CreateExpenseBodyInput = z.infer<typeof createExpenseBodySchema>;
 export type UpdateExpenseBodyInput = z.infer<typeof updateExpenseBodySchema>;

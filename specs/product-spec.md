@@ -439,6 +439,10 @@ Rules:
 
 The API must allow authenticated users to filter their own expenses.
 
+Expense filters are part of the expense listing resource. They answer which
+expense records match the requested criteria, and the response remains a
+paginated collection of individual expenses.
+
 Supported product filters:
 
 - date range;
@@ -470,6 +474,10 @@ Rules:
 ### 6.5 Monthly Summary
 
 The API must allow an authenticated user to request a spending summary for a specific month.
+
+Monthly summary is a report, not an expense listing. The user selects the
+reporting period, and the backend returns predefined aggregate metrics derived
+from the user's expenses.
 
 Required selection:
 
@@ -582,6 +590,11 @@ The initial API should expose resources for:
 - expenses;
 
 - reports.
+
+
+Expense filters are exposed through the expenses resource because they return
+expense records. Reports are exposed separately because they return calculated
+or aggregated information derived from expenses.
 
 
 Exact paths, HTTP methods, request schemas, response schemas, and status codes are defined in the technical specification and feature specifications.
