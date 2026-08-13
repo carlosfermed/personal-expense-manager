@@ -461,6 +461,9 @@ Expense filtering is handled through query parameters on:
 GET /api/v1/expenses
 ```
 
+Filtering does not create a separate resource. The endpoint still returns a
+paginated list of expense DTOs, narrowed by the supplied query parameters.
+
 Supported query parameters:
 
 ```text
@@ -478,6 +481,11 @@ maxAmount
 ```text
 GET /api/v1/reports/monthly-summary?year=2026&month=6
 ```
+
+Report endpoints return calculated data derived from expenses instead of
+individual expense records. Query parameters on reports select the reporting
+scope, such as a year and month, while the endpoint contract defines the
+aggregate metrics returned by the backend.
 
 ## 11. Authentication and Authorization
 
