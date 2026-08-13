@@ -1,6 +1,6 @@
 # Expense Filters Spec
 
-Status: proposed
+Status: completed
 
 ## Goal
 

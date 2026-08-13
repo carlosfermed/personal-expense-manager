@@ -35,6 +35,11 @@ type ListExpensesInput = {
   userId: string;
   page: number;
   limit: number;
+  startDate?: Date;
+  endDate?: Date;
+  categoryId?: string;
+  minAmount?: string;
+  maxAmount?: string;
 };
 
 export class ExpenseRepository {
@@ -46,7 +51,26 @@ export class ExpenseRepository {
   }
 
   async listForUser(input: ListExpensesInput): Promise<{ expenses: ExpenseRecord[]; totalItems: number }> {
-    const where = { userId: input.userId };
+    const where = {
+      userId: input.userId,
+      ...(input.categoryId === undefined ? {} : { categoryId: input.categoryId }),
+      ...(input.startDate === undefined && input.endDate === undefined
+        ? {}
+        : {
+            date: {
+              ...(input.startDate === undefined ? {} : { gte: input.startDate }),
+              ...(input.endDate === undefined ? {} : { lte: input.endDate })
+            }
+          }),
+      ...(input.minAmount === undefined && input.maxAmount === undefined
+        ? {}
+        : {
+            amount: {
+              ...(input.minAmount === undefined ? {} : { gte: input.minAmount }),
+              ...(input.maxAmount === undefined ? {} : { lte: input.maxAmount })
+            }
+          })
+    };
     const skip = (input.page - 1) * input.limit;
 
     const [expenses, totalItems] = await prisma.$transaction([

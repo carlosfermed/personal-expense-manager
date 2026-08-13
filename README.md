@@ -1,6 +1,6 @@
 # Personal Expenses REST API
 
-Backend API for tracking personal expenses. The current feature implements the initial project foundation, authentication, category management, and expense lifecycle management with TypeScript, Express, Prisma, PostgreSQL, JWT access tokens, integration testing, and Docker Compose.
+Backend API for tracking personal expenses. The current feature set implements the initial project foundation, authentication, category management, expense lifecycle management, and expense filtering with TypeScript, Express, Prisma, PostgreSQL, JWT access tokens, integration testing, and Docker Compose.
 
 ## Stack
 
@@ -384,7 +384,7 @@ Successful response: `201 Created`
 List expenses:
 
 ```http
-GET /api/v1/expenses?page=1&limit=20
+GET /api/v1/expenses?page=1&limit=20&startDate=2026-07-01&endDate=2026-07-31&categoryId=category-id&minAmount=10&maxAmount=100
 Authorization: Bearer jwt-token
 ```
 
@@ -496,7 +496,9 @@ Successful response: `204 No Content`
 
 Expense titles and descriptions are trimmed before persistence. Empty descriptions are stored and returned as `null`. Amounts must be greater than zero with at most two decimal places and are returned as decimal strings with two decimal places. Dates must use `YYYY-MM-DD` and full date-time strings are rejected. Expenses always belong to the authenticated user, and category or expense ownership failures return `404 Not Found`.
 
-Expense listing supports `page` and `limit` query parameters. Defaults are `page=1` and `limit=20`; `limit` must be between `1` and `100`. Expense filters by date, category, and amount are planned for a later feature.
+Expense listing supports `page` and `limit` query parameters. Defaults are `page=1` and `limit=20`; `limit` must be between `1` and `100`.
+
+Expense listing also supports filters on the same endpoint. `startDate` and `endDate` filter by inclusive expense date bounds in `YYYY-MM-DD` format. `categoryId` filters by category. `minAmount` and `maxAmount` filter by inclusive amount bounds using positive decimal values with at most two decimal places. Filters can be combined with pagination, and results remain ordered by expense date descending. Filtering by a missing or not-owned category returns an empty paginated list. Invalid filters and unknown query parameters return validation errors.
 
 ## Technical Decisions
 
@@ -508,10 +510,10 @@ Expense listing supports `page` and `limit` query parameters. Defaults are `page
 - Prisma access is encapsulated behind repositories.
 - Auth services keep password hashing, token creation, and public response shaping outside controllers.
 - Category services normalize names, enforce per-user uniqueness, and scope reads and writes by authenticated `userId`.
-- Expense services enforce category ownership, expense ownership, input normalization, and stable amount/date response formatting.
+- Expense services enforce category ownership, expense ownership, filtering, input normalization, and stable amount/date response formatting.
 - Tests call the Express app directly with Supertest.
 - PostgreSQL is available locally through `docker-compose.yml`.
 
 ## Known Limitations
 
-- Expense filters, reports, refresh tokens, logout, password recovery, email verification, OAuth, roles, and profile management are out of scope for the current feature.
+- Reports, refresh tokens, logout, password recovery, email verification, OAuth, roles, and profile management are out of scope for the current feature set.
