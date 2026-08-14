@@ -1,6 +1,6 @@
 # Monthly Reports Spec
 
-Status: proposed
+Status: completed
 
 ## Goal
 

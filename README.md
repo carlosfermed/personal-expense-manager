@@ -1,6 +1,6 @@
 # Personal Expenses REST API
 
-Backend API for tracking personal expenses. The current feature set implements the initial project foundation, authentication, category management, expense lifecycle management, and expense filtering with TypeScript, Express, Prisma, PostgreSQL, JWT access tokens, integration testing, and Docker Compose.
+Backend API for tracking personal expenses. The current feature set implements the initial project foundation, authentication, category management, expense lifecycle management, expense filtering, and monthly spending reports with TypeScript, Express, Prisma, PostgreSQL, JWT access tokens, integration testing, and Docker Compose.
 
 ## Stack
 
@@ -153,6 +153,7 @@ GET /api/v1/expenses
 GET /api/v1/expenses/:id
 PATCH /api/v1/expenses/:id
 DELETE /api/v1/expenses/:id
+GET /api/v1/reports/monthly-summary
 ```
 
 Health response:
@@ -500,6 +501,52 @@ Expense listing supports `page` and `limit` query parameters. Defaults are `page
 
 Expense listing also supports filters on the same endpoint. `startDate` and `endDate` filter by inclusive expense date bounds in `YYYY-MM-DD` format. `categoryId` filters by category. `minAmount` and `maxAmount` filter by inclusive amount bounds using positive decimal values with at most two decimal places. Filters can be combined with pagination, and results remain ordered by expense date descending. Filtering by a missing or not-owned category returns an empty paginated list. Invalid filters and unknown query parameters return validation errors.
 
+Monthly summary report:
+
+```http
+GET /api/v1/reports/monthly-summary?year=2026&month=8
+Authorization: Bearer jwt-token
+```
+
+Successful response: `200 OK`
+
+```json
+{
+  "data": {
+    "year": 2026,
+    "month": 8,
+    "totalAmount": "452.30",
+    "expenseCount": 18,
+    "byCategory": [
+      {
+        "categoryId": "category-id",
+        "categoryName": "Food",
+        "totalAmount": "180.20",
+        "expenseCount": 7
+      }
+    ]
+  }
+}
+```
+
+The monthly summary requires bearer-token authentication and includes only expenses owned by the authenticated user. `year` is required and must be an integer from `1970` through `9999`; `month` is required and must be an integer from `1` through `12`. Unknown query parameters return validation errors.
+
+The selected month includes expenses from the first day through the last day of that month. The response returns aggregate data only, not individual expense records. `totalAmount` and each category `totalAmount` are decimal strings with two places. `byCategory` excludes categories with no matching expenses and is ordered by category total descending, then category name ascending when totals tie.
+
+Empty month response:
+
+```json
+{
+  "data": {
+    "year": 2026,
+    "month": 8,
+    "totalAmount": "0.00",
+    "expenseCount": 0,
+    "byCategory": []
+  }
+}
+```
+
 ## Technical Decisions
 
 - `src/app.ts` creates and exports the Express app for integration tests.
@@ -511,9 +558,10 @@ Expense listing also supports filters on the same endpoint. `startDate` and `end
 - Auth services keep password hashing, token creation, and public response shaping outside controllers.
 - Category services normalize names, enforce per-user uniqueness, and scope reads and writes by authenticated `userId`.
 - Expense services enforce category ownership, expense ownership, filtering, input normalization, and stable amount/date response formatting.
+- Report services aggregate authenticated user expenses by selected month and return stable decimal string totals.
 - Tests call the Express app directly with Supertest.
 - PostgreSQL is available locally through `docker-compose.yml`.
 
 ## Known Limitations
 
-- Reports, refresh tokens, logout, password recovery, email verification, OAuth, roles, and profile management are out of scope for the current feature set.
+- Weekly reports, yearly reports, custom-range reports, refresh tokens, logout, password recovery, email verification, OAuth, roles, and profile management are out of scope for the current feature set.
